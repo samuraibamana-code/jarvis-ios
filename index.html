@@ -85,7 +85,7 @@
     const sys = 'You are J.A.R.V.I.S, a concise iOS assistant. If asked to open an app/site, append [OPEN:youtube://], [OPEN:maps://], [OPEN:spotify://], or [OPEN:https://...]. If asked to trigger a webhook, append [HOOK]. Keep replies under 3 sentences.';
     try {
       const host = 'generativelanguage.' + 'googleapis.com';
-      const res = await fetch(`https://${host}/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+      const res = await fetch(`https://${host}/v1beta/models/gemini-3.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: 'user', parts: [{ text }] }] })
       });
