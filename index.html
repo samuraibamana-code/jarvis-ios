@@ -2,124 +2,102 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-<meta name="apple-mobile-web-app-title" content="J.A.R.V.I.S" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>J.A.R.V.I.S</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, sans-serif; }
-  body { background: #050811; color: #e6f1ff; height: 100dvh; display: flex; flex-direction: column; }
-  header { padding: 14px 18px; border-bottom: 1px solid #112236; display: flex; justify-content: space-between; align-items: center; }
-  h1 { color: #00e5ff; font-size: 20px; letter-spacing: 3px; }
-  .btn { background: #0d192b; color: #00e5ff; border: 1px solid #00e5ff55; padding: 6px 12px; border-radius: 8px; font-weight: 600; }
-  #chat { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
-  .msg { max-width: 85%; padding: 12px; border-radius: 12px; line-height: 1.4; font-size: 15px; }
-  .user { align-self: flex-end; background: #0e2a47; border: 1px solid #00e5ff55; }
-  .jarvis { align-self: flex-start; background: #0b1221; border: 1px solid #1c2e4a; }
-  .tag { color: #00e5ff; font-size: 10px; font-weight: bold; margin-bottom: 4px; letter-spacing: 1px; }
-  .chips { display: flex; gap: 8px; padding: 8px 12px; overflow-x: auto; border-top: 1px solid #0d192b; }
-  .chip { background: #0b1221; color: #88a0b8; border: 1px solid #1c2e4a; padding: 6px 12px; border-radius: 16px; font-size: 12px; white-space: nowrap; }
-  footer { display: flex; gap: 8px; padding: 12px; border-top: 1px solid #112236; }
-  input { flex: 1; background: #0b1221; color: #fff; border: 1px solid #1c2e4a; border-radius: 10px; padding: 10px 14px; font-size: 16px; }
-  #send { background: #00e5ff; color: #050811; border: none; border-radius: 10px; padding: 0 18px; font-weight: bold; }
-  #modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); display: none; justify-content: center; align-items: center; padding: 20px; }
-  .box { background: #0b1221; border: 1px solid #00e5ff55; border-radius: 14px; padding: 20px; width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 12px; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }
+  html, body { background: #000; color: #fff; height: 100%; width: 100%; overflow: hidden; display: flex; flex-direction: column; }
+  header { padding: calc(env(safe-area-inset-top, 50px) + 12px) 18px 12px; background: rgba(28,28,30,0.78); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); border-bottom: 0.5px solid rgba(255,255,255,0.12); display: flex; justify-content: space-between; align-items: center; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #00e5ff; box-shadow: 0 0 8px #00e5ff; display: inline-block; margin-right: 8px; }
+  h1 { font-size: 17px; font-weight: 600; letter-spacing: 0.8px; display: flex; align-items: center; }
+  .cfg-btn { background: rgba(255,255,255,0.1); color: #00e5ff; border: none; padding: 6px 12px; border-radius: 16px; font-size: 13px; font-weight: 500; }
+  #chat { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px 14px; display: flex; flex-direction: column; gap: 10px; }
+  .msg { max-width: 78%; padding: 10px 14px; border-radius: 18px; line-height: 1.4; font-size: 16px; word-wrap: break-word; }
+  .user { align-self: flex-end; background: #0a84ff; border-bottom-right-radius: 5px; }
+  .jarvis { align-self: flex-start; background: #1c1c1e; border-bottom-left-radius: 5px; }
+  .tag { color: #00e5ff; font-size: 11px; font-weight: 600; margin-bottom: 3px; }
+  .user .tag { display: none; }
+  .dock { background: rgba(28,28,30,0.78); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); border-top: 0.5px solid rgba(255,255,255,0.12); padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 8px); }
+  .chips { display: flex; gap: 8px; padding: 10px 14px 4px; overflow-x: auto; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { background: rgba(255,255,255,0.08); color: #d1d1d6; border: none; padding: 6px 12px; border-radius: 16px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+  footer { display: flex; align-items: center; gap: 8px; padding: 8px 14px 4px; }
+  #inp { flex: 1; background: #1c1c1e; color: #fff; border: 0.5px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 9px 15px; font-size: 16px; outline: none; }
+  #send { background: #0a84ff; color: #fff; border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 17px; font-weight: 700; flex-shrink: 0; }
+  #modal { position: fixed; inset: 0; background: rgba(0,0,0,0.65); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 50; }
+  .sheet { background: #1c1c1e; border: 0.5px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 20px; width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px; }
+  .s-inp { background: #2c2c2e; color: #fff; border: none; border-radius: 12px; padding: 12px 14px; font-size: 15px; outline: none; }
+  .row { display: flex; justify-content: space-between; align-items: center; background: #2c2c2e; padding: 11px 14px; border-radius: 12px; font-size: 15px; }
+  .s-btns { display: flex; gap: 10px; margin-top: 4px; }
+  .s-btn { flex: 1; padding: 11px; border-radius: 12px; border: none; font-size: 15px; font-weight: 600; color: #fff; background: #2c2c2e; }
 </style>
 </head>
 <body>
 <header>
-  <h1>J.A.R.V.I.S</h1>
-  <button class="btn" onclick="openCfg()">⚙ Config</button>
+  <h1><span class="dot"></span>J.A.R.V.I.S</h1>
+  <button class="cfg-btn" onclick="openCfg()">Settings</button>
 </header>
 <div id="chat">
-  <div class="msg jarvis"><div class="tag">J.A.R.V.I.S</div>Systems online. Tap Config to enter your Gemini API key.</div>
+  <div class="msg jarvis"><div class="tag">J.A.R.V.I.S</div>Systems online. Tap Settings to enter your Gemini API key.</div>
 </div>
-<div class="chips">
-  <button class="chip" onclick="send('Open YouTube')">▶ YouTube</button>
-  <button class="chip" onclick="send('Open Maps')">🗺 Maps</button>
-  <button class="chip" onclick="send('Trigger my webhook')">🔗 Webhook</button>
-  <button class="chip" onclick="clearChat()">🗑 Clear</button>
+<div class="dock">
+  <div class="chips">
+    <button class="chip" onclick="send('Open YouTube')">YouTube</button>
+    <button class="chip" onclick="send('Open Maps')">Maps</button>
+    <button class="chip" onclick="send('Open Spotify')">Spotify</button>
+    <button class="chip" onclick="send('Trigger my webhook')">Webhook</button>
+    <button class="chip" onclick="clearChat()">Clear</button>
+  </div>
+  <footer>
+    <input id="inp" placeholder="Message J.A.R.V.I.S..." onkeydown="if(event.key==='Enter')send()" />
+    <button id="send" onclick="send()">↑</button>
+  </footer>
 </div>
-<footer>
-  <input id="inp" placeholder="Command J.A.R.V.I.S..." onkeydown="if(event.key==='Enter')send()" />
-  <button id="send" onclick="send()">SEND</button>
-</footer>
 <div id="modal">
-  <div class="box">
-    <h3 style="color:#00e5ff">J.A.R.V.I.S Config</h3>
-    <input id="keyInp" placeholder="Gemini API Key (AIzaSy...)" />
-    <input id="hookInp" placeholder="Webhook URL (Optional)" />
-    <label style="font-size:14px;color:#88a0b8"><input type="checkbox" id="voiceInp" checked /> Voice Replies</label>
-    <div style="display:flex;justify-content:flex-end;gap:10px">
-      <button class="btn" onclick="closeCfg()">Close</button>
-      <button id="send" style="padding:8px 16px" onclick="saveCfg()">Save</button>
+  <div class="sheet">
+    <h3 style="font-size:17px;text-align:center">J.A.R.V.I.S Settings</h3>
+    <input class="s-inp" id="keyInp" placeholder="Gemini API Key (AIzaSy...)" />
+    <input class="s-inp" id="hookInp" placeholder="Webhook URL (Optional)" />
+    <div class="row"><span>Voice Replies</span><input type="checkbox" id="voiceInp" checked style="width:20px;height:20px;accent-color:#0a84ff" /></div>
+    <div class="s-btns">
+      <button class="s-btn" onclick="closeCfg()">Cancel</button>
+      <button class="s-btn" style="background:#0a84ff" onclick="saveCfg()">Save</button>
     </div>
   </div>
 </div>
 <script>
-  const chat = document.getElementById('chat');
-  const inp = document.getElementById('inp');
-  const modal = document.getElementById('modal');
-  let apiKey = localStorage.getItem('j_key') || '';
-  let hookUrl = localStorage.getItem('j_hook') || '';
-  let voiceOn = localStorage.getItem('j_voice') !== 'false';
-
+  const chat = document.getElementById('chat'), inp = document.getElementById('inp'), modal = document.getElementById('modal');
+  let apiKey = localStorage.getItem('j_key') || '', hookUrl = localStorage.getItem('j_hook') || '', voiceOn = localStorage.getItem('j_voice') !== 'false';
   if (!apiKey) openCfg();
-
-  function openCfg() {
-    document.getElementById('keyInp').value = apiKey;
-    document.getElementById('hookInp').value = hookUrl;
-    document.getElementById('voiceInp').checked = voiceOn;
-    modal.style.display = 'flex';
-  }
+  function openCfg() { document.getElementById('keyInp').value = apiKey; document.getElementById('hookInp').value = hookUrl; document.getElementById('voiceInp').checked = voiceOn; modal.style.display = 'flex'; }
   function closeCfg() { modal.style.display = 'none'; }
   function saveCfg() {
-    apiKey = document.getElementById('keyInp').value.trim();
-    hookUrl = document.getElementById('hookInp').value.trim();
-    voiceOn = document.getElementById('voiceInp').checked;
-    localStorage.setItem('j_key', apiKey);
-    localStorage.setItem('j_hook', hookUrl);
-    localStorage.setItem('j_voice', voiceOn);
-    closeCfg();
+    apiKey = document.getElementById('keyInp').value.trim(); hookUrl = document.getElementById('hookInp').value.trim(); voiceOn = document.getElementById('voiceInp').checked;
+    localStorage.setItem('j_key', apiKey); localStorage.setItem('j_hook', hookUrl); localStorage.setItem('j_voice', voiceOn); closeCfg();
   }
-  function addMsg(sender, text) {
-    const div = document.createElement('div');
-    div.className = 'msg ' + (sender === 'YOU' ? 'user' : 'jarvis');
-    div.innerHTML = `<div class="tag">${sender}</div>${text.replace(/\n/g, '<br>')}`;
-    chat.appendChild(div);
-    chat.scrollTop = chat.scrollHeight;
+  function addMsg(s, t) {
+    const d = document.createElement('div'); d.className = 'msg ' + (s === 'YOU' ? 'user' : 'jarvis');
+    d.innerHTML = `<div class="tag">${s}</div>${t.replace(/\n/g, '<br>')}`; chat.appendChild(d); chat.scrollTop = chat.scrollHeight;
   }
-  function clearChat() { chat.innerHTML = ''; addMsg('J.A.R.V.I.S', 'Memory cleared.'); }
-
+  function clearChat() { chat.innerHTML = ''; addMsg('J.A.R.V.I.S', 'Conversation cleared.'); }
   async function send(preset) {
-    const text = preset || inp.value.trim();
-    if (!text) return;
-    if (!apiKey) return openCfg();
-    if (!preset) inp.value = '';
-    addMsg('YOU', text);
-
-    const sys = 'You are J.A.R.V.I.S, a concise iOS assistant. If asked to open an app/site, append [OPEN:youtube://] or [OPEN:maps://] or [OPEN:https://...]. If asked to trigger a webhook, append [HOOK]. Keep replies under 3 sentences.';
+    const text = preset || inp.value.trim(); if (!text) return; if (!apiKey) return openCfg(); if (!preset) inp.value = ''; addMsg('YOU', text);
+    const sys = 'You are J.A.R.V.I.S, a concise iOS assistant. If asked to open an app/site, append [OPEN:youtube://], [OPEN:maps://], [OPEN:spotify://], or [OPEN:https://...]. If asked to trigger a webhook, append [HOOK]. Keep replies under 3 sentences.';
     try {
       const host = 'generativelanguage.' + 'googleapis.com';
       const res = await fetch(`https://${host}/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: 'user', parts: [{ text }] }] })
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error?.message || 'API error');
+      const data = await res.json(); if (!res.ok) throw new Error(data?.error?.message || 'API error');
       let reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'No response.';
-      const openMatch = reply.match(/\[OPEN:(.*?)\]/);
-      if (openMatch) { reply = reply.replace(openMatch[0], '').trim(); window.location.href = openMatch[1]; }
+      const m = reply.match(/\[OPEN:(.*?)\]/); if (m) { reply = reply.replace(m[0], '').trim(); window.location.href = m[1]; }
       if (reply.includes('[HOOK]')) { reply = reply.replace('[HOOK]', '').trim(); if (hookUrl) fetch(hookUrl, { method: 'POST' }); }
       addMsg('J.A.R.V.I.S', reply);
       if (voiceOn && 'speechSynthesis' in window) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(reply)); }
     } catch (e) { addMsg('J.A.R.V.I.S', 'Error: ' + e.message); }
   }
-
-  const urlPrompt = new URLSearchParams(window.location.search).get('prompt');
-  if (urlPrompt) setTimeout(() => send(urlPrompt), 400);
+  const q = new URLSearchParams(window.location.search).get('prompt'); if (q) setTimeout(() => send(q), 400);
 </script>
 </body>
 </html>
