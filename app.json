@@ -1,0 +1,12 @@
+{
+  "expo": {
+    "name": "Jarvis",
+    "slug": "jarvis-ios",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.jarvis.ios"
+    }
+  }
+}
