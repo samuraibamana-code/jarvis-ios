@@ -7,56 +7,125 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; }
   html, body { background: #000; color: #fff; height: 100%; width: 100%; overflow: hidden; display: flex; flex-direction: column; }
-  header { padding: calc(env(safe-area-inset-top, 50px) + 12px) 18px 12px; background: rgba(28,28,30,0.78); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); border-bottom: 0.5px solid rgba(255,255,255,0.12); display: flex; justify-content: space-between; align-items: center; }
+  header { padding: calc(env(safe-area-inset-top, 50px) + 10px) 16px 10px; background: rgba(28,28,30,0.82); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); border-bottom: 0.5px solid rgba(255,255,255,0.12); }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; }
   .dot { width: 8px; height: 8px; border-radius: 50%; background: #00e5ff; box-shadow: 0 0 8px #00e5ff; display: inline-block; margin-right: 8px; }
   h1 { font-size: 17px; font-weight: 600; letter-spacing: 0.8px; display: flex; align-items: center; }
+  .hud { display: flex; gap: 12px; font-size: 12px; color: #8e8e93; margin-top: 6px; }
+  .hud span { color: #00e5ff; font-weight: 500; }
   .cfg-btn { background: rgba(255,255,255,0.1); color: #00e5ff; border: none; padding: 6px 12px; border-radius: 16px; font-size: 13px; font-weight: 500; }
-  #chat { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 16px 14px; display: flex; flex-direction: column; gap: 10px; }
-  .msg { max-width: 78%; padding: 10px 14px; border-radius: 18px; line-height: 1.4; font-size: 16px; word-wrap: break-word; }
+  .tabs { display: flex; background: #1c1c1e; margin: 10px 14px 0; padding: 3px; border-radius: 10px; }
+  .tab { flex: 1; background: transparent; color: #8e8e93; border: none; padding: 6px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+  .tab.active { background: #3a3a3c; color: #fff; }
+  .view { flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch; padding: 14px; display: none; flex-direction: column; gap: 10px; }
+  .view.active { display: flex; }
+  .msg { max-width: 80%; padding: 10px 14px; border-radius: 18px; line-height: 1.4; font-size: 15px; word-wrap: break-word; }
   .user { align-self: flex-end; background: #0a84ff; border-bottom-right-radius: 5px; }
   .jarvis { align-self: flex-start; background: #1c1c1e; border-bottom-left-radius: 5px; }
   .tag { color: #00e5ff; font-size: 11px; font-weight: 600; margin-bottom: 3px; }
   .user .tag { display: none; }
-  .dock { background: rgba(28,28,30,0.78); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); border-top: 0.5px solid rgba(255,255,255,0.12); padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 8px); }
+  .card { background: #1c1c1e; border-radius: 14px; padding: 14px; border: 0.5px solid rgba(255,255,255,0.1); }
+  .card h3 { font-size: 14px; color: #00e5ff; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .item-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 0.5px solid rgba(255,255,255,0.08); font-size: 15px; }
+  .item-row:last-child { border-bottom: none; }
+  .done { text-decoration: line-through; color: #8e8e93; }
+  .dock { background: rgba(28,28,30,0.82); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); border-top: 0.5px solid rgba(255,255,255,0.12); padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 8px); }
   .chips { display: flex; gap: 8px; padding: 10px 14px 4px; overflow-x: auto; scrollbar-width: none; }
   .chips::-webkit-scrollbar { display: none; }
-  .chip { background: rgba(255,255,255,0.08); color: #d1d1d6; border: none; padding: 6px 12px; border-radius: 16px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+  .chip { background: rgba(255,255,255,0.08); color: #d1d1d6; border: none; padding: 6px 12px; border-radius: 16px; font-size: 13px; white-space: nowrap; }
   footer { display: flex; align-items: center; gap: 8px; padding: 8px 14px 4px; }
-  #inp { flex: 1; background: #1c1c1e; color: #fff; border: 0.5px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 9px 15px; font-size: 16px; outline: none; }
-  #send { background: #0a84ff; color: #fff; border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 17px; font-weight: 700; flex-shrink: 0; }
-  #modal { position: fixed; inset: 0; background: rgba(0,0,0,0.65); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 50; }
-  .sheet { background: #1c1c1e; border: 0.5px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 20px; width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px; }
-  .s-inp { background: #2c2c2e; color: #fff; border: none; border-radius: 12px; padding: 12px 14px; font-size: 15px; outline: none; }
-  .row { display: flex; justify-content: space-between; align-items: center; background: #2c2c2e; padding: 11px 14px; border-radius: 12px; font-size: 15px; }
+  .pill-inp { flex: 1; background: #1c1c1e; color: #fff; border: 0.5px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 9px 14px; font-size: 16px; outline: none; }
+  .round-btn { background: #0a84ff; color: #fff; border: none; width: 34px; height: 34px; border-radius: 50%; font-size: 16px; font-weight: 700; flex-shrink: 0; }
+  #modal { position: fixed; inset: 0; background: rgba(0,0,0,0.7); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); display: none; justify-content: center; align-items: center; padding: 20px; z-index: 50; }
+  .sheet { background: #1c1c1e; border: 0.5px solid rgba(255,255,255,0.12); border-radius: 20px; padding: 20px; width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 10px; }
+  .s-inp { background: #2c2c2e; color: #fff; border: none; border-radius: 12px; padding: 11px 14px; font-size: 15px; outline: none; width: 100%; }
+  .row { display: flex; justify-content: space-between; align-items: center; background: #2c2c2e; padding: 10px 14px; border-radius: 12px; font-size: 14px; }
   .s-btns { display: flex; gap: 10px; margin-top: 4px; }
   .s-btn { flex: 1; padding: 11px; border-radius: 12px; border: none; font-size: 15px; font-weight: 600; color: #fff; background: #2c2c2e; }
 </style>
 </head>
 <body>
 <header>
-  <h1><span class="dot"></span>J.A.R.V.I.S</h1>
-  <button class="cfg-btn" onclick="openCfg()">Settings</button>
+  <div class="top-bar">
+    <h1><span class="dot"></span>J.A.R.V.I.S</h1>
+    <button class="cfg-btn" onclick="openCfg()">Settings</button>
+  </div>
+  <div class="hud">
+    <div>Time: <span id="hudTime">--:--</span></div>
+    <div>Battery: <span id="hudBat">--%</span></div>
+    <div>Status: <span id="hudNet">Online</span></div>
+  </div>
 </header>
-<div id="chat">
-  <div class="msg jarvis"><div class="tag">J.A.R.V.I.S</div>Systems online. Tap Settings to enter your Gemini API key.</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('chatView', this)">Assistant</button>
+  <button class="tab" onclick="switchTab('tasksView', this)">Tasks & Notes</button>
+  <button class="tab" onclick="switchTab('toolsView', this)">Tools & Apps</button>
 </div>
-<div class="dock">
+
+<div id="chatView" class="view active">
+  <div class="msg jarvis"><div class="tag">J.A.R.V.I.S</div>Systems online. Ask anything, manage tasks, set timers, or launch iOS apps.</div>
+</div>
+
+<div id="tasksView" class="view">
+  <div class="card">
+    <h3>Tasks & Reminders</h3>
+    <div style="display:flex;gap:8px;margin-bottom:10px">
+      <input class="s-inp" id="taskInp" placeholder="New task..." onkeydown="if(event.key==='Enter')addTask()" />
+      <button class="cfg-btn" style="background:#0a84ff;color:#fff" onclick="addTask()">Add</button>
+    </div>
+    <div id="taskList"></div>
+  </div>
+  <div class="card">
+    <h3>Quick Scratchpad Note</h3>
+    <textarea class="s-inp" id="noteArea" rows="5" placeholder="Type persistent notes here..." oninput="saveNote()"></textarea>
+    <button class="cfg-btn" style="margin-top:8px;width:100%;padding:8px" onclick="copyNote()">Copy Note to Clipboard</button>
+  </div>
+</div>
+
+<div id="toolsView" class="view">
+  <div class="card">
+    <h3>Countdown Timer</h3>
+    <div id="timerDisplay" style="font-size:32px;font-weight:700;text-align:center;margin:8px 0;color:#00e5ff">00:00</div>
+    <div style="display:flex;gap:8px">
+      <button class="s-btn" onclick="startTimer(60)">1m</button>
+      <button class="s-btn" onclick="startTimer(300)">5m</button>
+      <button class="s-btn" onclick="startTimer(900)">15m</button>
+      <button class="s-btn" style="background:#ff453a" onclick="stopTimer()">Stop</button>
+    </div>
+  </div>
+  <div class="card">
+    <h3>Quick App & System Launcher</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <button class="s-btn" onclick="location.href='youtube://'">YouTube</button>
+      <button class="s-btn" onclick="location.href='maps://'">Apple Maps</button>
+      <button class="s-btn" onclick="location.href='spotify://'">Spotify</button>
+      <button class="s-btn" onclick="location.href='whatsapp://'">WhatsApp</button>
+      <button class="s-btn" onclick="location.href='shortcuts://'">Shortcuts</button>
+      <button class="s-btn" onclick="triggerHook()">Run Webhook</button>
+    </div>
+  </div>
+</div>
+
+<div class="dock" id="chatDock">
   <div class="chips">
+    <button class="chip" onclick="send('Add a task to ')">+ Task</button>
+    <button class="chip" onclick="startTimer(300);switchTab('toolsView',document.querySelectorAll('.tab')[2])">5m Timer</button>
     <button class="chip" onclick="send('Open YouTube')">YouTube</button>
-    <button class="chip" onclick="send('Open Maps')">Maps</button>
-    <button class="chip" onclick="send('Open Spotify')">Spotify</button>
-    <button class="chip" onclick="send('Trigger my webhook')">Webhook</button>
     <button class="chip" onclick="clearChat()">Clear</button>
   </div>
   <footer>
-    <input id="inp" placeholder="Message J.A.R.V.I.S..." onkeydown="if(event.key==='Enter')send()" />
-    <button id="send" onclick="send()">↑</button>
+    <input class="pill-inp" id="inp" placeholder="Command J.A.R.V.I.S..." onkeydown="if(event.key==='Enter')send()" />
+    <button class="round-btn" style="background:#2c2c2e" onclick="startVoice()">🎙</button>
+    <button class="round-btn" onclick="send()">↑</button>
   </footer>
 </div>
+
 <div id="modal">
   <div class="sheet">
     <h3 style="font-size:17px;text-align:center">J.A.R.V.I.S Settings</h3>
     <input class="s-inp" id="keyInp" placeholder="Gemini API Key (AIzaSy...)" />
+    <input class="s-inp" id="modelInp" placeholder="Model (e.g. gemini-3.5-flash)" />
     <input class="s-inp" id="hookInp" placeholder="Webhook URL (Optional)" />
     <div class="row"><span>Voice Replies</span><input type="checkbox" id="voiceInp" checked style="width:20px;height:20px;accent-color:#0a84ff" /></div>
     <div class="s-btns">
@@ -66,35 +135,96 @@
   </div>
 </div>
 <script>
-  const chat = document.getElementById('chat'), inp = document.getElementById('inp'), modal = document.getElementById('modal');
-  let apiKey = localStorage.getItem('j_key') || '', hookUrl = localStorage.getItem('j_hook') || '', voiceOn = localStorage.getItem('j_voice') !== 'false';
+  let apiKey = localStorage.getItem('j_key') || '', model = localStorage.getItem('j_mod') || 'gemini-3.5-flash';
+  let hookUrl = localStorage.getItem('j_hook') || '', voiceOn = localStorage.getItem('j_voice') !== 'false';
+  let tasks = JSON.parse(localStorage.getItem('j_tasks') || '[]'), timerInt = null, remSec = 0;
+
+  document.getElementById('noteArea').value = localStorage.getItem('j_note') || '';
+  renderTasks();
   if (!apiKey) openCfg();
-  function openCfg() { document.getElementById('keyInp').value = apiKey; document.getElementById('hookInp').value = hookUrl; document.getElementById('voiceInp').checked = voiceOn; modal.style.display = 'flex'; }
-  function closeCfg() { modal.style.display = 'none'; }
+
+  setInterval(() => {
+    document.getElementById('hudTime').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    document.getElementById('hudNet').textContent = navigator.onLine ? 'Online' : 'Offline';
+  }, 1000);
+  if (navigator.getBattery) navigator.getBattery().then(b => {
+    const upd = () => document.getElementById('hudBat').textContent = Math.round(b.level * 100) + '%';
+    upd(); b.addEventListener('levelchange', upd);
+  });
+
+  function switchTab(id, btn) {
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.getElementById(id).classList.add('active'); btn.classList.add('active');
+    document.getElementById('chatDock').style.display = id === 'chatView' ? 'block' : 'none';
+  }
+  function openCfg() {
+    document.getElementById('keyInp').value = apiKey; document.getElementById('modelInp').value = model;
+    document.getElementById('hookInp').value = hookUrl; document.getElementById('voiceInp').checked = voiceOn;
+    document.getElementById('modal').style.display = 'flex';
+  }
+  function closeCfg() { document.getElementById('modal').style.display = 'none'; }
   function saveCfg() {
-    apiKey = document.getElementById('keyInp').value.trim(); hookUrl = document.getElementById('hookInp').value.trim(); voiceOn = document.getElementById('voiceInp').checked;
-    localStorage.setItem('j_key', apiKey); localStorage.setItem('j_hook', hookUrl); localStorage.setItem('j_voice', voiceOn); closeCfg();
+    apiKey = document.getElementById('keyInp').value.trim(); model = document.getElementById('modelInp').value.trim() || 'gemini-3.5-flash';
+    hookUrl = document.getElementById('hookInp').value.trim(); voiceOn = document.getElementById('voiceInp').checked;
+    localStorage.setItem('j_key', apiKey); localStorage.setItem('j_mod', model); localStorage.setItem('j_hook', hookUrl); localStorage.setItem('j_voice', voiceOn);
+    closeCfg();
+  }
+  function addTask(txt) {
+    const inp = document.getElementById('taskInp'), val = (txt || inp.value).trim(); if (!val) return;
+    tasks.push({ text: val, done: false }); if (!txt) inp.value = ''; saveTasks();
+  }
+  function toggleTask(i) { tasks[i].done = !tasks[i].done; saveTasks(); }
+  function delTask(i) { tasks.splice(i, 1); saveTasks(); }
+  function saveTasks() { localStorage.setItem('j_tasks', JSON.stringify(tasks)); renderTasks(); }
+  function renderTasks() {
+    document.getElementById('taskList').innerHTML = tasks.length ? tasks.map((t, i) =>
+      `<div class="item-row"><span class="${t.done ? 'done' : ''}" onclick="toggleTask(${i})">${t.done ? '☑' : '☐'} ${t.text}</span><span style="color:#ff453a" onclick="delTask(${i})">✕</span></div>`
+    ).join('') : '<div style="color:#8e8e93;font-size:13px">No tasks yet.</div>';
+  }
+  function saveNote() { localStorage.setItem('j_note', document.getElementById('noteArea').value); }
+  function copyNote() { navigator.clipboard?.writeText(document.getElementById('noteArea').value); alert('Note copied'); }
+  function startTimer(sec) {
+    stopTimer(); remSec = sec; updTimer();
+    timerInt = setInterval(() => {
+      remSec--; updTimer();
+      if (remSec <= 0) { stopTimer(); speak('Timer complete.'); alert('Timer complete!'); }
+    }, 1000);
+  }
+  function stopTimer() { clearInterval(timerInt); document.getElementById('timerDisplay').textContent = '00:00'; }
+  function updTimer() {
+    const m = String(Math.floor(remSec / 60)).padStart(2, '0'), s = String(remSec % 60).padStart(2, '0');
+    document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+  }
+  function triggerHook() { if (!hookUrl) return alert('Set Webhook URL in Settings'); fetch(hookUrl, { method: 'POST' }); alert('Webhook triggered'); }
+  function speak(t) { if (voiceOn && 'speechSynthesis' in window) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(t)); } }
+  function startVoice() {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) return alert('Use iOS keyboard mic button for dictation.');
+    const r = new SR(); r.onresult = e => { document.getElementById('inp').value = e.results[0][0].transcript; send(); }; r.start();
   }
   function addMsg(s, t) {
-    const d = document.createElement('div'); d.className = 'msg ' + (s === 'YOU' ? 'user' : 'jarvis');
-    d.innerHTML = `<div class="tag">${s}</div>${t.replace(/\n/g, '<br>')}`; chat.appendChild(d); chat.scrollTop = chat.scrollHeight;
+    const c = document.getElementById('chatView'), d = document.createElement('div');
+    d.className = 'msg ' + (s === 'YOU' ? 'user' : 'jarvis');
+    d.innerHTML = `<div class="tag">${s}</div>${t.replace(/\n/g, '<br>')}`; c.appendChild(d); c.scrollTop = c.scrollHeight;
   }
-  function clearChat() { chat.innerHTML = ''; addMsg('J.A.R.V.I.S', 'Conversation cleared.'); }
+  function clearChat() { document.getElementById('chatView').innerHTML = ''; addMsg('J.A.R.V.I.S', 'Conversation cleared.'); }
   async function send(preset) {
-    const text = preset || inp.value.trim(); if (!text) return; if (!apiKey) return openCfg(); if (!preset) inp.value = ''; addMsg('YOU', text);
-    const sys = 'You are J.A.R.V.I.S, a concise iOS assistant. If asked to open an app/site, append [OPEN:youtube://], [OPEN:maps://], [OPEN:spotify://], or [OPEN:https://...]. If asked to trigger a webhook, append [HOOK]. Keep replies under 3 sentences.';
+    const inp = document.getElementById('inp'), text = (preset || inp.value).trim();
+    if (!text) return; if (!apiKey) return openCfg(); if (!preset) inp.value = ''; addMsg('YOU', text);
+    const sys = 'You are J.A.R.V.I.S, an iOS assistant. Append tags at the end when requested: [OPEN:youtube://] or [OPEN:maps://] or [OPEN:spotify://] or [OPEN:https://...], [TASK:task text] to add a task, [TIMER:seconds] to start a timer, or [HOOK] to trigger webhook. Keep replies under 3 sentences.';
     try {
       const host = 'generativelanguage.' + 'googleapis.com';
-      const res = await fetch(`https://${host}/v1beta/models/gemini-3.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`, {
+      const res = await fetch(`https://${host}/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ systemInstruction: { parts: [{ text: sys }] }, contents: [{ role: 'user', parts: [{ text }] }] })
       });
       const data = await res.json(); if (!res.ok) throw new Error(data?.error?.message || 'API error');
       let reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'No response.';
-      const m = reply.match(/\[OPEN:(.*?)\]/); if (m) { reply = reply.replace(m[0], '').trim(); window.location.href = m[1]; }
+      const om = reply.match(/\[OPEN:(.*?)\]/); if (om) { reply = reply.replace(om[0], '').trim(); location.href = om[1]; }
+      const tm = reply.match(/\[TASK:(.*?)\]/); if (tm) { reply = reply.replace(tm[0], '').trim(); addTask(tm[1]); }
+      const cm = reply.match(/\[TIMER:(\d+)\]/); if (cm) { reply = reply.replace(cm[0], '').trim(); startTimer(parseInt(cm[1], 10)); }
       if (reply.includes('[HOOK]')) { reply = reply.replace('[HOOK]', '').trim(); if (hookUrl) fetch(hookUrl, { method: 'POST' }); }
-      addMsg('J.A.R.V.I.S', reply);
-      if (voiceOn && 'speechSynthesis' in window) { speechSynthesis.cancel(); speechSynthesis.speak(new SpeechSynthesisUtterance(reply)); }
+      addMsg('J.A.R.V.I.S', reply); speak(reply);
     } catch (e) { addMsg('J.A.R.V.I.S', 'Error: ' + e.message); }
   }
   const q = new URLSearchParams(window.location.search).get('prompt'); if (q) setTimeout(() => send(q), 400);
